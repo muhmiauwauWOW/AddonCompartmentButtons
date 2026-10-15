@@ -21,6 +21,7 @@ function AddonCompartmentButtonsMixin:OnLoad()
 
     local dragarea = self.Drag
     self:SetMovable(true)
+    self:SetUserPlaced(true)
     dragarea:EnableMouse(true)
     dragarea:RegisterForDrag("LeftButton")
     dragarea:SetScript("OnDragStart", function(self, button)
@@ -109,10 +110,15 @@ end
 
 function AddonCompartmentButtonsButtonMixin:OnEnter()
     if self.data.funcOnEnter then 
-        do
-            self.data.funcOnEnter(self)
+        local success = pcall(self.data.funcOnEnter, self)
+        if success then
+            return
         end
-        return
+        local libDBIconTooltip = _G["LibDBIconTooltip"]
+        if libDBIconTooltip then
+            libDBIconTooltip:Hide()
+        end
+        GameTooltip:Hide()
     end
     if not self.data.text then return end
     GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
@@ -123,8 +129,13 @@ end
 
 function AddonCompartmentButtonsButtonMixin:OnLeave()
     if self.data.funcOnLeave then 
-        do
-            self.data.funcOnLeave(self)
+        local success = pcall(self.data.funcOnLeave, self)
+        if not success then
+            GameTooltip:Hide()
+            local libDBIconTooltip = _G["LibDBIconTooltip"]
+            if libDBIconTooltip then
+                libDBIconTooltip:Hide()
+            end
         end
         return
     end
